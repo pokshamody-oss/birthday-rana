@@ -1,1019 +1,196 @@
-```html
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>عيد ميلاد سعيد يا رنا ❤️ | كتاب الذكريات - 19 سنة</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cairo & Amiri -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-    <style>
-        :root {
-            --parchment-light: #fffaf5;
-            --parchment-dark: #f7ece1;
-            --burgundy: #6b1128;
-            --rose-deep: #9f1239;
-            --rose-soft: #fda4af;
-            --gold: #c9963b;
-            --gold-light: #f0d28b;
-        }
-
-        body {
-            font-family: 'Cairo', sans-serif;
-            background: radial-gradient(circle at top, #fff1f2 0%, #f5e1e4 45%, #ebd2d8 100%);
-            color: #4c0519;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        .font-amiri {
-            font-family: 'Amiri', serif;
-        }
-
-        /* Floating Hearts Background */
-        .hearts-container {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-
-        .floating-heart {
-            position: absolute;
-            bottom: -50px;
-            opacity: 0.35;
-            animation: floatUp linear infinite;
-        }
-
-        @keyframes floatUp {
-            0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
-            20% { opacity: 0.5; }
-            80% { opacity: 0.35; }
-            100% { transform: translateY(-110vh) rotate(360deg) scale(1.15); opacity: 0; }
-        }
-
-        /* 3D Book Container */
-        .book-viewport {
-            perspective: 2200px;
-            width: 100%;
-            max-width: 780px;
-            margin: 0 auto;
-        }
-
-        .book-frame {
-            position: relative;
-            width: 100%;
-            min-height: 680px;
-            border-radius: 22px;
-            padding: 10px 14px 10px 10px;
-            background: linear-gradient(135deg, #4a0d1d 0%, #6b1128 50%, #3d0916 100%);
-            box-shadow:
-                0 30px 60px rgba(74, 13, 29, 0.35),
-                0 10px 25px rgba(0, 0, 0, 0.2),
-                inset 0 0 0 2px rgba(240, 210, 139, 0.55);
-            transform-style: preserve-3d;
-        }
-
-        /* Spine & Gold Edge Detail */
-        .book-frame::before {
-            content: '';
-            position: absolute;
-            top: 10px;
-            bottom: 10px;
-            right: 8px;
-            width: 14px;
-            background: linear-gradient(to left, rgba(0,0,0,0.45), rgba(255,255,255,0.12), rgba(0,0,0,0.25));
-            border-radius: 0 12px 12px 0;
-            z-index: 30;
-            pointer-events: none;
-        }
-
-        .book-pages-stack {
-            position: relative;
-            width: 100%;
-            min-height: 660px;
-            transform-style: preserve-3d;
-        }
-
-        /* Single 3D Book Leaf / Page */
-        .book-page {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            min-height: 660px;
-            background:
-                radial-gradient(circle at top left, rgba(255, 255, 255, 0.85), transparent 60%),
-                linear-gradient(to left, #efe0d1 0%, #fffaf5 4%, #fffcf8 96%, #f0e1d2 100%);
-            border-radius: 16px 8px 8px 16px;
-            border: 1.5px solid rgba(201, 150, 59, 0.45);
-            box-shadow:
-                inset -12px 0 24px rgba(107, 17, 40, 0.08),
-                inset 0 0 0 1px rgba(255, 255, 255, 0.7),
-                0 12px 28px rgba(74, 13, 29, 0.14);
-            transform-origin: right center;
-            transition: transform 0.95s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.45s ease;
-            backface-visibility: hidden;
-            overflow-y: auto;
-            padding: 1.5rem 1.25rem;
-        }
-
-        @media (min-width: 640px) {
-            .book-page {
-                padding: 2.25rem 2.5rem;
-            }
-        }
-
-        /* Gold inner corner frame */
-        .page-inner-border {
-            border: 1.5px solid rgba(201, 150, 59, 0.35);
-            border-radius: 12px;
-            padding: 1.25rem;
-            min-height: 590px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-        }
-
-        .book-page.flipped {
-            transform: rotateY(180deg);
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .book-page.active-page {
-            transform: rotateY(0deg);
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        /* Subtle paper page number */
-        .page-folio {
-            font-family: 'Amiri', serif;
-            font-size: 0.95rem;
-            color: #9f1239;
-            opacity: 0.75;
-            letter-spacing: 0.5px;
-        }
-
-        /* Navigation Pill Tabs */
-        .nav-tab {
-            transition: all 0.3s ease;
-        }
-
-        .nav-tab.active {
-            background: linear-gradient(135deg, #be123c, #6b1128);
-            color: #fff;
-            box-shadow: 0 6px 16px rgba(107, 17, 40, 0.3);
-        }
-
-        /* Birthday Cake Styles */
-        .cake-wrapper {
-            position: relative;
-            width: 260px;
-            height: 270px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-        }
-
-        .cake-photo-frame {
-            position: relative;
-            width: 112px;
-            height: 112px;
-            border-radius: 50%;
-            padding: 5px;
-            background: linear-gradient(135deg, #d97706, #fde68a, #9f1239);
-            box-shadow: 0 10px 25px rgba(159, 18, 57, 0.25);
-            z-index: 20;
-            margin-bottom: -16px;
-        }
-
-        .cake-photo-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 3px solid #fffaf5;
-        }
-
-        .candles-row {
-            display: flex;
-            gap: 20px;
-            position: relative;
-            z-index: 15;
-            margin-bottom: -4px;
-            cursor: pointer;
-        }
-
-        .candle {
-            width: 11px;
-            height: 40px;
-            background: repeating-linear-gradient(-45deg, #fff1f2, #fff1f2 5px, #be123c 5px, #be123c 10px);
-            border-radius: 4px 4px 0 0;
-            position: relative;
-        }
-
-        .flame {
-            position: absolute;
-            top: -20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 13px;
-            height: 20px;
-            background: radial-gradient(ellipse at bottom, #fef08a 0%, #f59e0b 55%, #ef4444 100%);
-            border-radius: 50% 50% 20% 20%;
-            box-shadow: 0 0 12px #f59e0b, 0 0 24px #fbbf24;
-            animation: flicker 0.9s infinite alternate;
-            transition: opacity 0.4s ease, transform 0.4s ease;
-        }
-
-        .flame.out {
-            opacity: 0;
-            transform: translateX(-50%) scale(0);
-            animation: none;
-        }
-
-        .smoke {
-            position: absolute;
-            top: -28px;
-            left: 50%;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: rgba(120, 113, 108, 0.5);
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .smoke.puff {
-            animation: smokeRise 1.2s ease-out forwards;
-        }
-
-        @keyframes smokeRise {
-            0% { transform: translate(-50%, 0) scale(0.6); opacity: 0.7; }
-            100% { transform: translate(-50%, -32px) scale(2.2); opacity: 0; }
-        }
-
-        @keyframes flicker {
-            0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
-            50% { transform: translateX(-50%) scale(1.08) rotate(2deg); }
-            100% { transform: translateX(-50%) scale(0.95) rotate(-1deg); }
-        }
-
-        .cake-tier {
-            position: relative;
-            border-radius: 16px 16px 10px 10px;
-            box-shadow: inset 0 -6px 12px rgba(0,0,0,0.06), 0 8px 20px rgba(159,18,57,0.12);
-        }
-
-        .tier-top {
-            width: 160px;
-            height: 50px;
-            background: linear-gradient(to right, #fbcfe8, #fda4af, #fbcfe8);
-            z-index: 12;
-        }
-
-        .tier-bottom {
-            width: 224px;
-            height: 68px;
-            background: linear-gradient(to right, #be123c, #f43f5e, #be123c);
-            margin-top: -6px;
-            z-index: 10;
-        }
-
-        .icing-drip {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 16px;
-            background: #fffaf5;
-            border-radius: 16px 16px 0 0;
-        }
-
-        .icing-drip::after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 0;
-            right: 0;
-            height: 15px;
-            background: radial-gradient(circle at 12px 0, #fffaf5 9px, transparent 10px) repeat-x;
-            background-size: 24px 15px;
-        }
-
-        .cake-plate {
-            width: 258px;
-            height: 14px;
-            background: linear-gradient(to right, #cbd5e1, #f8fafc, #94a3b8);
-            border-radius: 50px;
-            box-shadow: 0 10px 20px rgba(107, 17, 40, 0.2);
-            margin-top: -2px;
-        }
-
-        /* Gift Box Cards */
-        .gift-box {
-            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            cursor: pointer;
-        }
-
-        .gift-box:hover {
-            transform: translateY(-6px) scale(1.03);
-        }
-
-        .gift-box.opened {
-            border-color: #c9963b;
-            background: linear-gradient(135deg, #fff1f2, #fffaf5);
-        }
-
-        /* 3D Dice */
-        .dice-scene {
-            width: 96px;
-            height: 96px;
-            perspective: 600px;
-            margin: 0 auto;
-        }
-
-        .dice {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .dice-face {
-            position: absolute;
-            width: 96px;
-            height: 96px;
-            background: linear-gradient(145deg, #fffaf5, #ffe4e6);
-            border: 3px solid #c9963b;
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: inset 0 0 16px rgba(159, 18, 57, 0.14);
-            backface-visibility: hidden;
-        }
-
-        .face-1 { transform: rotateY(0deg) translateZ(48px); }
-        .face-2 { transform: rotateY(90deg) translateZ(48px); }
-        .face-3 { transform: rotateY(180deg) translateZ(48px); }
-        .face-4 { transform: rotateY(-90deg) translateZ(48px); }
-        .face-5 { transform: rotateX(90deg) translateZ(48px); }
-        .face-6 { transform: rotateX(-90deg) translateZ(48px); }
-
-        .dot-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            width: 62px;
-            height: 62px;
-            gap: 3px;
-        }
-
-        .dot {
-            width: 14px;
-            height: 14px;
-            background: #9f1239;
-            border-radius: 50%;
-            align-self: center;
-            justify-self: center;
-        }
-
-        /* Royal Gold Photo Frame */
-        .royal-frame {
-            background: #fffdf9;
-            padding: 10px 10px 18px 10px;
-            border-radius: 16px;
-            box-shadow: 0 16px 34px rgba(107, 17, 40, 0.16);
-            border: 2.5px solid #c9963b;
-        }
-
-        .thumb-btn.active {
-            border-color: #9f1239;
-            transform: scale(1.08);
-            box-shadow: 0 6px 14px rgba(159, 18, 57, 0.25);
-        }
-
-        /* Shake Animation */
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-8px); }
-            40%, 80% { transform: translateX(8px); }
-        }
-
-        .shake { animation: shake 0.45s ease-in-out; }
-
-        /* Envelope Hover */
-        .envelope-btn {
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .envelope-btn:hover {
-            transform: scale(1.05) rotate(-1deg);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إلى رنا 🌙</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Aref+Ruqaa:wght@400;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="py-4 px-3 sm:px-6 flex flex-col items-center">
+<body>
+  <canvas id="smokeCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
 
-    <!-- Floating Hearts & Sparkles -->
-    <div class="hearts-container" id="heartsContainer"></div>
-
-    <!-- Header Title & Top Page Tabs -->
-    <header class="relative z-20 w-full max-w-[780px] mb-4">
-        <div class="bg-white/75 backdrop-blur-md rounded-full p-1.5 border border-amber-200/80 shadow-lg flex items-center justify-between gap-1">
-            <button onclick="goToPage(0)" id="tab-0" class="nav-tab active flex-1 py-2 px-2 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1 whitespace-nowrap">
-                <span>🎂</span><span>الرئيسية</span>
-            </button>
-            <button onclick="goToPage(1)" id="tab-1" class="nav-tab flex-1 py-2 px-2 rounded-full text-xs sm:text-sm font-bold text-rose-900 hover:bg-rose-100/70 flex items-center justify-center gap-1 whitespace-nowrap">
-                <span>🎁</span><span>الهدايا</span>
-            </button>
-            <button onclick="goToPage(2)" id="tab-2" class="nav-tab flex-1 py-2 px-2 rounded-full text-xs sm:text-sm font-bold text-rose-900 hover:bg-rose-100/70 flex items-center justify-center gap-1 whitespace-nowrap">
-                <span>🎲</span><span>لعبة النرد</span>
-            </button>
-            <button onclick="goToPage(3)" id="tab-3" class="nav-tab flex-1 py-2 px-2 rounded-full text-xs sm:text-sm font-bold text-rose-900 hover:bg-rose-100/70 flex items-center justify-center gap-1 whitespace-nowrap">
-                <span>💌</span><span>السرية</span>
-            </button>
+  <main class="pages">
+    <section class="page active" id="page1">
+      <div class="scene-stars" id="sceneStars"></div>
+      <div class="moon"></div>
+      <div class="sea">
+        <div class="reflection"></div>
+      </div>
+      <div class="celebration">
+        <h1>إلى أغلى رنا في الدنيا</h1>
+        <p>فرحتي بدأت لما لقيت نورك في حياتي</p>
+      </div>
+      <div class="cake-wrap" aria-label="كعكة عيد ميلاد">
+        <div class="cake">
+          <div class="icing"></div>
+          <div class="cake-layer"></div>
+          <div class="candles">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
         </div>
-    </header>
+        <div class="table"></div>
+      </div>
+      <form class="secret-lock" id="lock1">
+        <label for="code1">رسالة سرية بانتظارك</label>
+        <div class="code-row">
+          <input id="code1" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" aria-label="الرقم السري">
+          <button type="submit">افتحي</button>
+        </div>
+        <p class="lock-error" id="error1"></p>
+      </form>
+    </section>
 
-    <!-- 3D Book Container -->
-    <main class="relative z-10 book-viewport">
-        <div class="book-frame">
-            <div class="book-pages-stack">
-
-                <!-- ========================================== -->
-                <!-- PAGE 1: HOME (الصفحة الأولى - الرئيسية)      -->
-                <!-- ========================================== -->
-                <section id="book-page-0" class="book-page active-page" style="z-index: 4;">
-                    <div class="page-inner-border text-center">
-                        <div>
-                            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-rose-100/90 border border-amber-300/60 text-rose-800 text-xs sm:text-sm font-bold mb-3">
-                                <span>✨</span><span>كتاب عيد ميلاد رنا الـ 19</span><span>✨</span>
-                            </div>
-
-                            <h1 class="text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-l from-rose-900 via-rose-600 to-amber-600 mb-3">
-                                انهارده الكون تم 19 سنه
-                            </h1>
-
-                            <!-- Cake with Photo & Candles -->
-                            <div class="cake-wrapper my-2">
-                                <div class="cake-photo-frame">
-                                    <img id="cakePhotoImg" src="images/rana-1.jpg" alt="رنا" onerror="this.onerror=null;this.src='https://placehold.co/240x240/fda4af/6b1128?text=Rana';">
-                                </div>
-                                <div class="candles-row" onclick="toggleCandles()" title="اضغطي لإطفاء الشموع">
-                                    <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
-                                    <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
-                                    <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
-                                </div>
-                                <div class="cake-tier tier-top"><div class="icing-drip"></div></div>
-                                <div class="cake-tier tier-bottom">
-                                    <div class="icing-drip"></div>
-                                    <div class="absolute bottom-2.5 left-0 right-0 text-white font-bold text-sm">👑 رنا • 19 👑</div>
-                                </div>
-                                <div class="cake-plate"></div>
-                            </div>
-
-                            <button onclick="toggleCandles()" id="candleBtn" class="mt-2 mb-5 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-l from-amber-600 to-rose-700 text-white font-bold text-xs sm:text-sm shadow-md hover:scale-105 transition">
-                                <span>💨</span>
-                                <span id="candleBtnText">اضغطي لإطفاء الشموع وتمني أمنية</span>
-                            </button>
-
-                            <!-- Live Age Counter -->
-                            <div class="bg-white/85 rounded-2xl p-3.5 border border-amber-200/80 shadow-inner mb-4">
-                                <p class="text-xs font-bold text-rose-700 mb-2.5">منذ لحظة ميلادك في 3 / 1 / 2008 💖</p>
-                                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" dir="rtl">
-                                    <div class="bg-rose-50/90 rounded-xl p-2 border border-rose-100">
-                                        <div id="cnt-years" class="text-lg sm:text-xl font-black text-rose-800">0</div>
-                                        <div class="text-[11px] font-bold text-rose-500">سنة</div>
-                                    </div>
-                                    <div class="bg-rose-50/90 rounded-xl p-2 border border-rose-100">
-                                        <div id="cnt-months" class="text-lg sm:text-xl font-black text-rose-800">0</div>
-                                        <div class="text-[11px] font-bold text-rose-500">شهر</div>
-                                    </div>
-                                    <div class="bg-rose-50/90 rounded-xl p-2 border border-rose-100">
-                                        <div id="cnt-days" class="text-lg sm:text-xl font-black text-rose-800">0</div>
-                                        <div class="text-[11px] font-bold text-rose-500">يوم</div>
-                                    </div>
-                                    <div class="bg-rose-50/90 rounded-xl p-2 border border-rose-100">
-                                        <div id="cnt-hours" class="text-lg sm:text-xl font-black text-rose-800">0</div>
-                                        <div class="text-[11px] font-bold text-rose-500">ساعة</div>
-                                    </div>
-                                    <div class="bg-rose-50/90 rounded-xl p-2 border border-rose-100">
-                                        <div id="cnt-minutes" class="text-lg sm:text-xl font-black text-rose-800">0</div>
-                                        <div class="text-[11px] font-bold text-rose-500">دقيقة</div>
-                                    </div>
-                                    <div class="bg-rose-50/90 rounded-xl p-2 border border-rose-100">
-                                        <div id="cnt-seconds" class="text-lg sm:text-xl font-black text-rose-800">0</div>
-                                        <div class="text-[11px] font-bold text-rose-500">ثانية</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <p class="font-amiri text-xl sm:text-2xl font-bold text-rose-950 leading-relaxed">
-                                "كل سنه وانتي طيبه يست البنات كل سنه وانتي احلي واجمل رنا ف الدنيا"
-                            </p>
-                        </div>
-                        <div class="page-folio mt-4 text-center">صفحة 1 من 4</div>
-                    </div>
-                </section>
-
-                <!-- ========================================== -->
-                <!-- PAGE 2: GIFTS (الصفحة الثانية - الهدايا)     -->
-                <!-- ========================================== -->
-                <section id="book-page-1" class="book-page" style="z-index: 3;">
-                    <div class="page-inner-border text-center">
-                        <div>
-                            <h2 class="text-2xl sm:text-4xl font-extrabold text-rose-900 mb-2">
-                                اختاري هديتك من 1 لـ 5 🎁
-                            </h2>
-                            <p class="text-sm text-rose-700 mb-6 font-medium">
-                                كل صندوق جواه رسالة معمولة مخصوص عشانك.. افتحيهم كلهم!
-                            </p>
-
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 max-w-xl mx-auto mt-4">
-                                <button onclick="openGift(1)" id="gift-card-1" class="gift-box bg-white/95 rounded-2xl p-5 border-2 border-rose-200 shadow flex flex-col items-center gap-1.5">
-                                    <span class="text-4xl">🌹</span>
-                                    <span class="text-xl font-black text-rose-800">1</span>
-                                    <span class="text-xs font-bold text-rose-400">اضغطي لفتحها</span>
-                                </button>
-                                <button onclick="openGift(2)" id="gift-card-2" class="gift-box bg-white/95 rounded-2xl p-5 border-2 border-rose-200 shadow flex flex-col items-center gap-1.5">
-                                    <span class="text-4xl">🎁</span>
-                                    <span class="text-xl font-black text-rose-800">2</span>
-                                    <span class="text-xs font-bold text-rose-400">اضغطي لفتحها</span>
-                                </button>
-                                <button onclick="openGift(3)" id="gift-card-3" class="gift-box bg-white/95 rounded-2xl p-5 border-2 border-rose-200 shadow flex flex-col items-center gap-1.5">
-                                    <span class="text-4xl">❤️</span>
-                                    <span class="text-xl font-black text-rose-800">3</span>
-                                    <span class="text-xs font-bold text-rose-400">اضغطي لفتحها</span>
-                                </button>
-                                <button onclick="openGift(4)" id="gift-card-4" class="gift-box bg-white/95 rounded-2xl p-5 border-2 border-rose-200 shadow flex flex-col items-center gap-1.5">
-                                    <span class="text-4xl">✨</span>
-                                    <span class="text-xl font-black text-rose-800">4</span>
-                                    <span class="text-xs font-bold text-rose-400">اضغطي لفتحها</span>
-                                </button>
-                                <button onclick="openGift(5)" id="gift-card-5" class="gift-box col-span-2 bg-gradient-to-l from-amber-50 to-rose-50 rounded-2xl p-5 border-2 border-amber-400 shadow flex flex-col items-center gap-1.5">
-                                    <span class="text-4xl">💍</span>
-                                    <span class="text-xl font-black text-amber-800">5 (مفاجأة مميزة)</span>
-                                    <span class="text-xs font-bold text-amber-600">اضغطي لفتحها</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="page-folio mt-4 text-center">صفحة 2 من 4</div>
-                    </div>
-                </section>
-
-                <!-- ========================================== -->
-                <!-- PAGE 3: DICE GAME (الصفحة الثالثة - النرد)   -->
-                <!-- ========================================== -->
-                <section id="book-page-2" class="book-page" style="z-index: 2;">
-                    <div class="page-inner-border text-center">
-                        <div>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold text-rose-900 mb-1">
-                                لعبة النرد الملكية 🎲
-                            </h2>
-                            <p class="text-xs sm:text-sm text-rose-700 mb-4 font-medium">
-                                كل رقم هيطلع هيعرضلك صورة ليكي في إطار ذهبي ملكي
-                            </p>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center max-w-xl mx-auto">
-                                <!-- Dice & Controls -->
-                                <div class="flex flex-col items-center justify-center">
-                                    <div class="dice-scene my-2">
-                                        <div class="dice" id="diceCube">
-                                            <div class="dice-face face-1"><div class="dot-grid"><div></div><div></div><div></div><div></div><div class="dot"></div><div></div><div></div><div></div><div></div></div></div>
-                                            <div class="dice-face face-2"><div class="dot-grid"><div class="dot"></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div class="dot"></div></div></div>
-                                            <div class="dice-face face-3"><div class="dot-grid"><div class="dot"></div><div></div><div></div><div></div><div class="dot"></div><div></div><div></div><div></div><div class="dot"></div></div></div>
-                                            <div class="dice-face face-4"><div class="dot-grid"><div class="dot"></div><div></div><div class="dot"></div><div></div><div></div><div></div><div class="dot"></div><div></div><div class="dot"></div></div></div>
-                                            <div class="dice-face face-5"><div class="dot-grid"><div class="dot"></div><div></div><div class="dot"></div><div></div><div class="dot"></div><div></div><div class="dot"></div><div></div><div class="dot"></div></div></div>
-                                            <div class="dice-face face-6"><div class="dot-grid"><div class="dot"></div><div></div><div class="dot"></div><div class="dot"></div><div></div><div class="dot"></div><div class="dot"></div><div></div><div class="dot"></div></div></div>
-                                        </div>
-                                    </div>
-
-                                    <button onclick="rollDice()" class="mt-5 px-7 py-2.5 rounded-full bg-gradient-to-l from-rose-700 to-amber-600 text-white font-extrabold text-sm shadow-lg hover:scale-105 active:scale-95 transition">
-                                        ارمي النرد 🎲
-                                    </button>
-
-                                    <!-- Compact Upload Fallback Button -->
-                                    <div class="mt-4">
-                                        <label class="cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 bg-rose-100/80 hover:bg-rose-200/80 px-3 py-1.5 rounded-full border border-rose-200 transition">
-                                            <span>📁</span>
-                                            <span>تغيير الصور (لو مش ظاهرة)</span>
-                                            <input type="file" id="multiPhotoUpload" accept="image/*" multiple class="hidden" onchange="handleLocalPhotosUpload(event)">
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <!-- Royal Frame Photo Result -->
-                                <div class="royal-frame max-w-[260px] mx-auto w-full">
-                                    <div class="relative overflow-hidden rounded-xl bg-rose-50 aspect-[4/5] mb-2.5">
-                                        <img id="dicePhoto" src="images/rana-1.jpg" alt="رنا" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/360x450/fda4af/6b1128?text=Queen+Rana+1';">
-                                        <span id="diceBadge" class="absolute top-2 right-2 bg-white/90 text-rose-800 font-black text-xs px-2.5 py-0.5 rounded-full shadow">
-                                            رقم 1
-                                        </span>
-                                    </div>
-                                    <p class="font-amiri text-lg font-bold text-rose-950">
-                                        كل سنه وانتي اجمل ملكه ف الدنيا 👑
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Thumbnails Strip (1-6) -->
-                            <div class="mt-5 flex items-center justify-center gap-2 flex-wrap">
-                                <button onclick="showDicePhoto(1)" id="thumb-1" class="thumb-btn active w-12 h-14 rounded-lg overflow-hidden border-2 border-amber-300 bg-rose-100 transition relative">
-                                    <img id="thumb-img-1" src="images/rana-1.jpg" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/60x70/fda4af/6b1128?text=1';">
-                                    <span class="absolute bottom-0 right-0 left-0 bg-rose-900/75 text-white text-[10px] font-bold">1</span>
-                                </button>
-                                <button onclick="showDicePhoto(2)" id="thumb-2" class="thumb-btn w-12 h-14 rounded-lg overflow-hidden border-2 border-amber-300 bg-rose-100 transition relative">
-                                    <img id="thumb-img-2" src="images/rana-2.jpeg" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/60x70/fda4af/6b1128?text=2';">
-                                    <span class="absolute bottom-0 right-0 left-0 bg-rose-900/75 text-white text-[10px] font-bold">2</span>
-                                </button>
-                                <button onclick="showDicePhoto(3)" id="thumb-3" class="thumb-btn w-12 h-14 rounded-lg overflow-hidden border-2 border-amber-300 bg-rose-100 transition relative">
-                                    <img id="thumb-img-3" src="images/rana-3.jpg" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/60x70/fda4af/6b1128?text=3';">
-                                    <span class="absolute bottom-0 right-0 left-0 bg-rose-900/75 text-white text-[10px] font-bold">3</span>
-                                </button>
-                                <button onclick="showDicePhoto(4)" id="thumb-4" class="thumb-btn w-12 h-14 rounded-lg overflow-hidden border-2 border-amber-300 bg-rose-100 transition relative">
-                                    <img id="thumb-img-4" src="images/rana-4.jpg" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/60x70/fda4af/6b1128?text=4';">
-                                    <span class="absolute bottom-0 right-0 left-0 bg-rose-900/75 text-white text-[10px] font-bold">4</span>
-                                </button>
-                                <button onclick="showDicePhoto(5)" id="thumb-5" class="thumb-btn w-12 h-14 rounded-lg overflow-hidden border-2 border-amber-300 bg-rose-100 transition relative">
-                                    <img id="thumb-img-5" src="images/rana-5.jpg" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/60x70/fda4af/6b1128?text=5';">
-                                    <span class="absolute bottom-0 right-0 left-0 bg-rose-900/75 text-white text-[10px] font-bold">5</span>
-                                </button>
-                                <button onclick="showDicePhoto(6)" id="thumb-6" class="thumb-btn w-12 h-14 rounded-lg overflow-hidden border-2 border-amber-300 bg-rose-100 transition relative">
-                                    <img id="thumb-img-6" src="images/rana-6.jpeg" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/60x70/fda4af/6b1128?text=6';">
-                                    <span class="absolute bottom-0 right-0 left-0 bg-rose-900/75 text-white text-[10px] font-bold">6</span>
-                                </button>
-                                <button onclick="showDicePhoto(7)" id="thumb-7" class="thumb-btn w-12 h-14 rounded-lg overflow-hidden border-2 border-amber-300 bg-rose-100 transition relative">
-                                    <img id="thumb-img-7" src="images/rana-7.jpeg" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/60x70/fda4af/6b1128?text=7';">
-                                    <span class="absolute bottom-0 right-0 left-0 bg-rose-900/75 text-white text-[10px] font-bold">7</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="page-folio mt-4 text-center">صفحة 3 من 4</div>
-                    </div>
-                </section>
-
-                <!-- ========================================== -->
-                <!-- PAGE 4: SECRET MESSAGE (الصفحة الرابعة)      -->
-                <!-- ========================================== -->
-                <section id="book-page-3" class="book-page" style="z-index: 1;">
-                    <div class="page-inner-border text-center">
-                        <div class="my-auto">
-                            <!-- Lock Screen with Keypad -->
-                            <div id="secretLockScreen" class="max-w-xs mx-auto">
-                                <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-rose-100 border border-amber-300 flex items-center justify-center text-3xl shadow-inner">
-                                    🔒
-                                </div>
-                                <h2 class="text-2xl font-extrabold text-rose-900 mb-1">الرسالة السرية 💌</h2>
-                                <p class="text-xs text-rose-700 mb-4 font-medium">أدخلي الرقم السري (تلميح: تاريخ ميلادك 😉)</p>
-
-                                <div id="passcodeBox" class="space-y-3">
-                                    <input type="password" id="passcodeInput" maxlength="10" inputmode="numeric" placeholder="••••••"
-                                           class="w-full text-center text-2xl tracking-[0.35em] font-bold py-2.5 px-4 rounded-xl border-2 border-amber-300/80 focus:border-rose-600 focus:outline-none bg-white text-rose-900 shadow-inner"
-                                           onkeydown="if(event.key==='Enter') checkPasscode()">
-                                    <p id="passcodeError" class="text-xs font-bold text-rose-600 min-h-[16px]"></p>
-
-                                    <!-- Compact Romantic Keypad -->
-                                    <div class="grid grid-cols-3 gap-2 max-w-[230px] mx-auto" dir="ltr">
-                                        <button onclick="pressKey('1')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">1</button>
-                                        <button onclick="pressKey('2')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">2</button>
-                                        <button onclick="pressKey('3')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">3</button>
-                                        <button onclick="pressKey('4')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">4</button>
-                                        <button onclick="pressKey('5')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">5</button>
-                                        <button onclick="pressKey('6')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">6</button>
-                                        <button onclick="pressKey('7')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">7</button>
-                                        <button onclick="pressKey('8')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">8</button>
-                                        <button onclick="pressKey('9')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">9</button>
-                                        <button onclick="clearKey()" class="py-2 rounded-xl bg-rose-100 border border-rose-200 font-bold text-rose-800 text-xs">مسح</button>
-                                        <button onclick="pressKey('0')" class="py-2 rounded-xl bg-white border border-rose-200 font-bold text-rose-900 hover:bg-rose-100">0</button>
-                                        <button onclick="checkPasscode()" class="py-2 rounded-xl bg-rose-700 text-white font-bold text-xs">فتح ✨</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Unlocked Envelope Screen -->
-                            <div id="secretUnlockedScreen" class="hidden">
-                                <div id="envelopeWrapper" class="max-w-sm mx-auto">
-                                    <h3 class="text-2xl font-extrabold text-rose-900 mb-2">مبروك يا وزتي! اتفتحت 🎉</h3>
-                                    <p class="text-sm text-rose-700 mb-5">اضغطي على الظرف عشان تقرئي الرسالة</p>
-                                    <button onclick="openLetter()" class="envelope-btn w-60 h-40 mx-auto bg-gradient-to-br from-rose-100 to-amber-100 rounded-3xl border-4 border-white shadow-xl flex flex-col items-center justify-center gap-2">
-                                        <span class="text-5xl">💌</span>
-                                        <span class="font-bold text-rose-900 text-xs bg-white/90 px-4 py-1 rounded-full">اضغطي لفتح الرسالة</span>
-                                    </button>
-                                </div>
-
-                                <div id="letterCard" class="hidden max-w-lg mx-auto bg-gradient-to-b from-amber-50/90 via-white to-rose-50/90 rounded-2xl p-5 sm:p-7 border-2 border-amber-300 shadow-xl text-right">
-                                    <div class="text-center mb-3"><span class="text-3xl">♥️</span></div>
-                                    <p class="font-amiri text-lg sm:text-xl leading-[2] text-rose-950 whitespace-pre-line font-medium">وزتي كل سنه وانتي طيبه انهارده هتمي ال 19 كنت اتمني تكوني معايا وفحضني كان نفسي ابقي جمبك اليوم ده كل سنه وانتي طيبه وبخير ويارب السنه دي تكون احلى من السنه ال فاتت يارب السنه دي تحققي اي حاجه نفسك فيها ربنا يسعدك ويشيل عنك ويبعد عنك كل حاجه وحشه كل سنه وانتي حبيبتى وبنتي 
-كل سنه وانتي اغلي حد علي قلبي 
-كل سنه وانتي كل الناس كل سنه وانتي الناس 
-وحشتينى ♥️ 
-
-كل سنه وانتي بخير 
-احلي 19سنه عليكى يوزه....</p>
-                                    <div class="text-center mt-5">
-                                        <span class="inline-block px-4 py-1 rounded-full bg-rose-100 text-rose-800 font-bold text-xs">كل سنة وانتي ليا ♥️</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="page-folio mt-4 text-center">صفحة 4 من 4</div>
-                    </div>
-                </section>
-
+    <section class="page" id="page2">
+      <div class="puzzle-bg">
+        <header class="section-header">
+          <span>الفصل الأول</span>
+          <h2>خدينا نرتب الذكرى</h2>
+        </header>
+        <div class="puzzle-layout">
+          <div class="puzzle-play">
+            <div class="puzzle-board" id="puzzleBoard" aria-label="إطار البازل، ستة أماكن للقطع"></div>
+            <p class="puzzle-instruction" id="puzzleInstruction">اسحبي كل قطعة لمكانها في الصورة، أو اختاري القطعة ثم اضغطي مكانها.</p>
+            <div class="piece-rack" id="pieceRack" aria-label="قطع البازل"></div>
+            <p class="puzzle-status" id="puzzleStatus" aria-live="polite"></p>
+          </div>
+          <div class="puzzle-reveal" id="puzzleReveal">
+            <div class="reveal-art">
+              <img src="rana.jpg" alt="رنا">
             </div>
+            <h3>كل سنة وانتي طيبة</h3>
+            <p>كل سنة وانتي أحلى حاجة وأغلى حاجة في الدنيا.</p>
+            <button class="next-btn" data-next="page3">افتحي الهدية <span>←</span></button>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Book Turn Controls (Next / Previous) -->
-        <div class="flex items-center justify-between gap-4 mt-5 px-2">
-            <button onclick="prevPage()" id="prevBtn" class="px-5 py-2.5 rounded-full bg-white/90 border border-amber-300 text-rose-900 font-bold text-sm shadow-md hover:bg-rose-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2">
-                <span>➡️</span>
-                <span>الصفحة السابقة</span>
-            </button>
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-700 transition" id="dot-0"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-300 transition" id="dot-1"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-300 transition" id="dot-2"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-300 transition" id="dot-3"></span>
-            </div>
-            <button onclick="nextPage()" id="nextBtn" class="px-5 py-2.5 rounded-full bg-gradient-to-l from-rose-700 to-amber-600 text-white font-bold text-sm shadow-md hover:scale-105 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2">
-                <span>الصفحة التالية</span>
-                <span>⬅️</span>
-            </button>
+    <section class="page" id="page3">
+      <header class="section-header">
+        <span>الفصل الثاني</span>
+        <h2>أجمل صور لأجمل رنا</h2>
+      </header>
+      <div class="photo-gallery">
+        <article class="photo-card">
+          <p>كل سنة وانتي طيبة يا يوزة، جمالك بيزيد كل سنة</p>
+          <img src="rana.jpg" alt="رنا بفستان أزرق" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>كل سنة وانتي صاحبة أحلى عيون وأجمل ضحكة</p>
+          <img src="rana-02.jpg" alt="رنا في صورة بقلب" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>عيونك قمرين منورين دنيتي، كل سنة وانتي بخير</p>
+          <img src="rana-03.jpg" alt="رنا بالحجاب الوردي" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>كل سنة وانتي زي القمر، ملامحك حكاية جميلة</p>
+          <img src="rana-04.jpg" alt="رنا بملابس بيضاء وخضراء" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>كل سنة وانتي أحلى واحدة في عيني</p>
+          <img src="rana-05.jpg" alt="رنا بملابس سوداء" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>كل سنة وانتي عيونك أحلى قمرين في الدنيا</p>
+          <img src="rana-06.jpg" alt="رنا بفستان منقوش" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>كل سنة وانتي جميلة بروحك وضحكتك وعيونك</p>
+          <img src="rana-07.jpg" alt="رنا بملابس بيضاء" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>كل سنة وانتي نور قلبي وأحلى تفاصيل أيامي</p>
+          <img src="rana-08.jpg" alt="رنا بالحجاب الأسود" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>كل سنة وانتي قمر، وجمالك ملوش وصف</p>
+          <img src="rana-09.jpg" alt="رنا بالحجاب الأبيض والأخضر" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>كل سنة وانتي أحلى من كل الصور يا حبيبتي</p>
+          <img src="rana-10.jpg" alt="رنا في صورة قريبة" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>كل سنة وانتي أجمل حكاية وأغلى إنسانة</p>
+          <img src="rana-11.jpg" alt="رنا بملابس رمادية" loading="lazy">
+        </article>
+        <article class="photo-card">
+          <p>بحبك يا رنا، وكل سنة وانتي أجمل عيون</p>
+          <img src="rana-12.jpg" alt="رنا في صورة سيلفي" loading="lazy">
+        </article>
+      </div>
+      <button class="next-btn gallery-next" data-next="page4">كمّلي رسالتك <span>←</span></button>
+    </section>
+
+    <section class="page" id="page4">
+      <header class="section-header">
+        <span>الفصل الثالث</span>
+        <h2>رسالة مخصوصة ليكي</h2>
+      </header>
+      <div class="poem-stage">
+        <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="افتحي المغلف">
+          <div class="envelope-back"></div>
+          <div class="letter" id="poemLetter">
+            <div class="letter-date">إلى رنا 💗</div>
+            <p>
+              يا رنا يا أجمل عيون شافها قلبي،<br>
+              في عينيكي ليل هادي والقمر جنبي،<br>
+              كل ما أبصّ لهم أنسى كلامي،<br>
+              وأحس الدنيا بتضحكلي قدامي.
+            </p>
+            <p>
+              فيهم حكاية حب ما لهاش نهاية،<br>
+              وفيهم أمان يطمن روحي في ثانية،<br>
+              لو للنجوم مكان في السما العالية،<br>
+              فعيونك أجمل نجمتين في الحكاية.
+            </p>
+            <p>كل سنة وانتي نور عيني ودنيتي، يا أجمل هدية جت لقلبي وحياتي.</p>
+            <button class="next-btn" data-next="page6">الرسالة الأخيرة <span>←</span></button>
+          </div>
+          <div class="envelope-front"></div>
+          <div class="seal" id="seal">♥</div>
         </div>
-    </main>
+      </div>
+    </section>
 
-    <!-- Gift Modal -->
-    <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-rose-950/45 backdrop-blur-sm">
-        <div class="bg-[#fffaf5] rounded-3xl p-7 max-w-sm w-full text-center shadow-2xl border-2 border-amber-300">
-            <div id="modalEmoji" class="text-6xl mb-3">🎁</div>
-            <h3 id="modalTitle" class="text-xl font-extrabold text-rose-900 mb-2">هدية رقم 1</h3>
-            <p id="modalMessage" class="font-amiri text-2xl font-bold text-rose-950 leading-relaxed mb-6"></p>
-            <button onclick="closeGiftModal()" class="px-8 py-2.5 rounded-full bg-rose-700 text-white font-bold text-sm hover:bg-rose-800 transition">
-                تسلم يا قلبي ♥️
-            </button>
-        </div>
-    </div>
+    <section class="page" id="page6">
+      <div class="parchment-page">
+        <header class="section-header parchment-title">
+          <span>ختم القلب</span>
+          <h2>كل سنة وانتي طيبة، يوزتي</h2>
+        </header>
+        <article class="parchment" id="parchment">
+          <div class="wax-seal">ر</div>
+          <p>كل سنة وانتي طيبة ينور عينى</p>
+          <p>كل سنة وانتي حبيبتى وروح قلبى</p>
+          <p>كل سنة وانتي أغلى حاجة في حياتي</p>
+          <p>كل سنة وانتي قعدة في قلبي</p>
+          <p>كل سنة وانتي يارب تكوني مبسوطة</p>
+          <p>كل سنة وانتي أحلى ما في الدنيا</p>
+          <p>كل سنة وانتي أعظم ما في الدنيا</p>
+          <p>كل سنة وانتي حبيبتي وروحي كمان</p>
+          <p>نهارده بقيتي 19 سنة يوزة، كبرتي اهو. يارب تكون سنة أحلى من فاتت، ياحبيبتي، ويارب تكون فيها حاجات حلوة دايمًا ليكي.</p>
+          <p>عن نفسي نفسي اكون معاك في السنة دي اكون جنبك، وآه نكون مرتبطين. انتي وحشتيني اوي، وفكرة وبحبك اوي اوي اوي اوي اوي اوي اوي اوي اوي اوي اوي اوي.</p>
+          <p>كل سنة وانتي طيبة، يارب تكون سنة مفيهاش زعل ولا عياط ولا هم وتكون سنة خفيفة عليكِ ياحبيبتي.</p>
+          <p>كل سنة وانتي قموصة، كل سنة وانتي دلوعه وبحب دلعك اوي. كل سنة وانتي احلى من عيونك مشوفتش يوزتي.</p>
+          <p class="letter-sign"><strong>بحبك</strong><br>كل سنة وانتي طيبة <span>♥</span></p>
+        </article>
+        <button class="next-btn parchment-next" data-next="page7">آخر مفاجأة <span>←</span></button>
+      </div>
+    </section>
 
-    <script>
-        // 1. Floating Hearts
-        (function createFloatingHearts() {
-            const container = document.getElementById('heartsContainer');
-            const emojis = ['❤️', '💖', '💕', '✨', '🌸', '💗'];
-            for (let i = 0; i < 18; i++) {
-                const heart = document.createElement('div');
-                heart.className = 'floating-heart';
-                heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-                heart.style.left = Math.random() * 100 + 'vw';
-                heart.style.fontSize = (Math.random() * 14 + 14) + 'px';
-                heart.style.animationDuration = (Math.random() * 10 + 10) + 's';
-                heart.style.animationDelay = (Math.random() * 10) + 's';
-                container.appendChild(heart);
-            }
-        })();
+    <section class="page" id="page7" aria-label="الصورة الأخيرة">
+      <div class="final-picture-stage">
+        <img src="final-image.jpg" alt="صورة كرتونية أخيرة" loading="eager">
+      </div>
+    </section>
+  </main>
 
-        // 2. 3D Book Page Flip Navigation
-        let currentPage = 0;
-        const totalPages = 4;
-
-        function goToPage(target) {
-            if (target < 0 || target >= totalPages) return;
-            currentPage = target;
-
-            for (let i = 0; i < totalPages; i++) {
-                const page = document.getElementById('book-page-' + i);
-                const tab = document.getElementById('tab-' + i);
-                const dot = document.getElementById('dot-' + i);
-
-                if (i < currentPage) {
-                    page.classList.add('flipped');
-                    page.classList.remove('active-page');
-                } else if (i === currentPage) {
-                    page.classList.remove('flipped');
-                    page.classList.add('active-page');
-                } else {
-                    page.classList.remove('flipped');
-                    page.classList.remove('active-page');
-                }
-
-                if (i === currentPage) {
-                    tab.classList.add('active');
-                    tab.classList.remove('text-rose-900');
-                    dot.classList.remove('bg-rose-300');
-                    dot.classList.add('bg-rose-700', 'scale-125');
-                } else {
-                    tab.classList.remove('active');
-                    tab.classList.add('text-rose-900');
-                    dot.classList.add('bg-rose-300');
-                    dot.classList.remove('bg-rose-700', 'scale-125');
-                }
-            }
-
-            document.getElementById('prevBtn').disabled = currentPage === 0;
-            document.getElementById('nextBtn').disabled = currentPage === totalPages - 1;
-        }
-
-        function nextPage() { if (currentPage < totalPages - 1) goToPage(currentPage + 1); }
-        function prevPage() { if (currentPage > 0) goToPage(currentPage - 1); }
-        goToPage(0);
-
-        // 3. Candles Blow Out + Smoke + Confetti
-        let candlesLit = true;
-        function toggleCandles() {
-            candlesLit = !candlesLit;
-            const flames = document.querySelectorAll('.flame');
-            const smokes = document.querySelectorAll('.smoke');
-            const btnText = document.getElementById('candleBtnText');
-
-            flames.forEach(f => f.classList.toggle('out', !candlesLit));
-            smokes.forEach(s => {
-                s.classList.remove('puff');
-                if (!candlesLit) {
-                    void s.offsetWidth;
-                    s.classList.add('puff');
-                }
-            });
-
-            if (!candlesLit) {
-                btnText.textContent = 'كل سنة وانتي طيبة! اضغطي لإشعالها تاني';
-                fireConfetti();
-            } else {
-                btnText.textContent = 'اضغطي لإطفاء الشموع وتمني أمنية';
-            }
-        }
-
-        function fireConfetti() {
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 85,
-                    spread: 75,
-                    origin: { y: 0.6 },
-                    colors: ['#be123c', '#f43f5e', '#d97706', '#fde68a', '#ffffff']
-                });
-            }
-        }
-
-        // 4. Live Age Counter (3/1/2008)
-        function updateAgeCounter() {
-            const birthDate = new Date('2008-01-03T00:00:00');
-            const now = new Date();
-            let years = now.getFullYear() - birthDate.getFullYear();
-            let months = now.getMonth() - birthDate.getMonth();
-            let days = now.getDate() - birthDate.getDate();
-
-            if (days < 0) {
-                months--;
-                days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-            }
-            if (months < 0) { years--; months += 12; }
-
-            document.getElementById('cnt-years').textContent = years;
-            document.getElementById('cnt-months').textContent = months;
-            document.getElementById('cnt-days').textContent = days;
-            document.getElementById('cnt-hours').textContent = now.getHours();
-            document.getElementById('cnt-minutes').textContent = now.getMinutes();
-            document.getElementById('cnt-seconds').textContent = now.getSeconds();
-        }
-        updateAgeCounter();
-        setInterval(updateAgeCounter, 1000);
-
-        // 5. Gifts 1-5
-        const giftsData = {
-            1: { emoji: '🌹', title: 'هدية رقم 1', message: 'ورده جميله زيك يا أجمل رنا 🌹 كل سنه وانتي طيبه' },
-            2: { emoji: '🎂', title: 'هدية رقم 2', message: 'كل سنه وانتي طيبه وبخير وسعاده دايماً يا حبيبتي 🎂💖' },
-            3: { emoji: '❤️', title: 'هدية رقم 3', message: 'ربنا يخليكى ليا وتفضلي دايما بخير ❤️' },
-            4: { emoji: '✨', title: 'هدية رقم 4', message: 'كل سنه وانتي منوره حياتي، عقبال مليون سنه فرح وسعاده ✨' },
-            5: { emoji: '💍', title: 'هدية رقم 5', message: 'يارب تتجوزي محمد 💍❤️' }
-        };
-
-        function openGift(num) {
-            const gift = giftsData[num];
-            document.getElementById('gift-card-' + num).classList.add('opened');
-            document.getElementById('modalEmoji').textContent = gift.emoji;
-            document.getElementById('modalTitle').textContent = gift.title;
-            document.getElementById('modalMessage').textContent = gift.message;
-            const modal = document.getElementById('giftModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            fireConfetti();
-        }
-
-        function closeGiftModal() {
-            const modal = document.getElementById('giftModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // 6. Dice Game & Local Photo Upload Fallback
-        const dicePhotos = {
-            1: 'images/rana-1.jpg',
-            2: 'images/rana-2.jpeg',
-            3: 'images/rana-3.jpg',
-            4: 'images/rana-4.jpg',
-            5: 'images/rana-5.jpg',
-            6: 'images/rana-6.jpeg',
-            7: 'images/rana-7.jpeg'
-        };
-
-        const faceRotations = {
-            1: 'rotateX(0deg) rotateY(0deg)',
-            2: 'rotateX(0deg) rotateY(-90deg)',
-            3: 'rotateX(0deg) rotateY(-180deg)',
-            4: 'rotateX(0deg) rotateY(90deg)',
-            5: 'rotateX(-90deg) rotateY(0deg)',
-            6: 'rotateX(90deg) rotateY(0deg)'
-        };
-
-        let isRolling = false;
-        function rollDice() {
-            if (isRolling) return;
-            isRolling = true;
-            const result = Math.floor(Math.random() * 6) + 1;
-            const cube = document.getElementById('diceCube');
-            const extraX = (Math.floor(Math.random() * 3) + 2) * 360;
-            const extraY = (Math.floor(Math.random() * 3) + 2) * 360;
-            cube.style.transform = `rotateX(${extraX}deg) rotateY(${extraY}deg) ${faceRotations[result]}`;
-
-            setTimeout(() => {
-                showDicePhoto(result);
-                fireConfetti();
-                isRolling = false;
-            }, 1200);
-        }
-
-        function showDicePhoto(num) {
-            document.getElementById('diceCube').style.transform = faceRotations[num];
-            document.getElementById('dicePhoto').src = dicePhotos[num];
-            document.getElementById('diceBadge').textContent = 'رقم ' + num;
-
-            document.querySelectorAll('.thumb-btn').forEach(btn => btn.classList.remove('active'));
-            const activeThumb = document.getElementById('thumb-' + num);
-            if (activeThumb) activeThumb.classList.add('active');
-        }
-
-        function handleLocalPhotosUpload(event) {
-            const files = Array.from(event.target.files).slice(0, 7);
-            files.forEach((file, idx) => {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const num = idx + 1;
-                    dicePhotos[num] = e.target.result;
-                    const thumbImg = document.getElementById('thumb-img-' + num);
-                    if (thumbImg) thumbImg.src = e.target.result;
-                    if (num === 1) {
-                        document.getElementById('cakePhotoImg').src = e.target.result;
-                        document.getElementById('dicePhoto').src = e.target.result;
-                    }
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        // 7. Secret Keypad & Letter
-        function pressKey(digit) {
-            const input = document.getElementById('passcodeInput');
-            if (input.value.length < 10) input.value += digit;
-        }
-        function clearKey() {
-            document.getElementById('passcodeInput').value = '';
-            document.getElementById('passcodeError').textContent = '';
-        }
-        function checkPasscode() {
-            const input = document.getElementById('passcodeInput').value.trim();
-            const errorEl = document.getElementById('passcodeError');
-            const box = document.getElementById('passcodeBox');
-
-            if (input === '312008') {
-                errorEl.textContent = '';
-                document.getElementById('secretLockScreen').classList.add('hidden');
-                document.getElementById('secretUnlockedScreen').classList.remove('hidden');
-                fireConfetti();
-            } else {
-                errorEl.textContent = 'الرقم السري غلط يا وزتي.. جربي تاني';
-                box.classList.remove('shake');
-                void box.offsetWidth;
-                box.classList.add('shake');
-            }
-        }
-        function openLetter() {
-            document.getElementById('envelopeWrapper').classList.add('hidden');
-            document.getElementById('letterCard').classList.remove('hidden');
-            fireConfetti();
-        }
-    </script>
+  <script src="script.js"></script>
 </body>
 </html>
-```
